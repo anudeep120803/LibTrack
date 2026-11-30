@@ -101,6 +101,37 @@ public class SecurityConfig {
                     "/api/v1/admin/**"
                 ).hasRole("ADMIN")
 
+                // Member borrowing history
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/loans/me"
+                ).hasRole("MEMBER")
+
+                // Staff loan read operations
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/loans",
+                    "/api/v1/loans/**"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Staff book issuing
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/loans"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Staff book returns
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/api/v1/loans/*/return"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Reject unsupported loan operations
+                .requestMatchers(
+                    "/api/v1/loans",
+                    "/api/v1/loans/**"
+                ).denyAll()
+
                 // Inventory read operations
                 .requestMatchers(
                     HttpMethod.GET,
