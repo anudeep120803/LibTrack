@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -114,7 +115,22 @@ public class BookService {
 
         Book book = getBookById(id);
 
-        bookRepository.delete(book);
+        try {
+
+            bookRepository.delete(book);
+
+            // Execute pending database changes immediately
+            bookRepository.flush();
+
+        } catch (DataIntegrityViolationException exception) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a book that has physical copies "
+                    + "or other dependent records",
+                    exception
+            );
+        }
     }
 
     // Search, sort and paginate books

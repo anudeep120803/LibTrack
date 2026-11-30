@@ -101,7 +101,25 @@ public class SecurityConfig {
                     "/api/v1/admin/**"
                 ).hasRole("ADMIN")
 
-                // Public catalog read operations
+                // Inventory read operations
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/inventory/**"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Create physical book copies
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/inventory/copies"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Reject unsupported inventory operations
+                .requestMatchers(
+                    "/api/v1/inventory",
+                    "/api/v1/inventory/**"
+                ).denyAll()
+
+                // Public catalog and availability
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/books",
