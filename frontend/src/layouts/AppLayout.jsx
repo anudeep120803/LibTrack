@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   BookOpen,
   Users,
+  UsersRound,
   Tags,
   Link2,
   Layers,
@@ -83,6 +84,12 @@ const navigation = [
     path: '/my-loans',
     icon: ClipboardList,
     roles: ['MEMBER'],
+  },
+  {
+    label: 'Users',
+    path: '/users',
+    icon: UsersRound,
+    roles: ['ADMIN'],
   },
 ]
 

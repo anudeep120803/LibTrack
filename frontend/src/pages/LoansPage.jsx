@@ -401,6 +401,9 @@ function LoansPage() {
           onConfirm={handleReturn}
           onCancel={closeReturnDialog}
           busy={returning}
+          confirmLabel="Return book"
+          busyLabel="Returning..."
+          variant="primary"
           error={returnError}
         />
       )}

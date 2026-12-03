@@ -14,6 +14,7 @@ import BookRelationshipsPage from './pages/BookRelationshipsPage'
 import InventoryPage from './pages/InventoryPage'
 import LoansPage from './pages/LoansPage'
 import MyLoansPage from './pages/MyLoansPage'
+import UsersPage from './pages/UsersPage'
 
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -61,6 +62,8 @@ function App() {
             element={<CategoriesPage />}
           />
 
+          {/* Staff-only pages */}
+
           <Route
             element={
               <ProtectedRoute
@@ -86,15 +89,36 @@ function App() {
 
           </Route>
 
+          {/* Member-only pages */}
+
           <Route
             element={
-              <ProtectedRoute allowedRoles={['MEMBER']} />
+              <ProtectedRoute
+                allowedRoles={['MEMBER']}
+              />
             }
           >
 
             <Route
               path="/my-loans"
               element={<MyLoansPage />}
+            />
+
+          </Route>
+
+          {/* Administrator-only pages */}
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={['ADMIN']}
+              />
+            }
+          >
+
+            <Route
+              path="/users"
+              element={<UsersPage />}
             />
 
           </Route>
