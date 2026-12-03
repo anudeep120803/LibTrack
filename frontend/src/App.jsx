@@ -7,7 +7,9 @@ import {
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
+import BooksPage from './pages/BooksPage'
 
+import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './routes/ProtectedRoute'
 
 function App() {
@@ -31,10 +33,19 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
 
-        <Route
-          path="/dashboard"
-          element={<DashboardPage />}
-        />
+        <Route element={<AppLayout />}>
+
+          <Route
+            path="/dashboard"
+            element={<DashboardPage />}
+          />
+
+          <Route
+            path="/books"
+            element={<BooksPage />}
+          />
+
+        </Route>
 
       </Route>
 

@@ -1,42 +1,90 @@
-
 import { useEffect, useState } from 'react'
 
 import {
-  LibraryBig,
-  LogOut,
+  BookOpen,
+  Layers,
+  CheckCircle2,
+  Users,
+  ArrowLeftRight,
+  Clock,
   RefreshCw,
+  Undo2,
+  ClipboardList,
 } from 'lucide-react'
 
 import useAuth from '../hooks/useAuth'
-import axiosClient from '../api/axiosClient'
+
+import {
+  getStaffDashboard,
+  getMemberDashboard,
+} from '../services/dashboardService'
+
+import PageHeader from '../components/PageHeader'
+import Button from '../components/Button'
+import StatCard from '../components/StatCard'
+import StatusMessage from '../components/StatusMessage'
+import LoanHistoryTable from '../components/LoanHistoryTable'
 
 const staffMetrics = [
-  ['Book titles', 'totalBooks'],
-  ['Physical copies', 'totalCopies'],
-  ['Available copies', 'availableCopies'],
-  ['Registered members', 'totalMembers'],
-  ['Active loans', 'activeLoans'],
-  ['Overdue loans', 'overdueLoans'],
+  {
+    label: 'Book titles',
+    key: 'totalBooks',
+    icon: BookOpen,
+  },
+  {
+    label: 'Physical copies',
+    key: 'totalCopies',
+    icon: Layers,
+  },
+  {
+    label: 'Available copies',
+    key: 'availableCopies',
+    icon: CheckCircle2,
+  },
+  {
+    label: 'Registered members',
+    key: 'totalMembers',
+    icon: Users,
+  },
+  {
+    label: 'Active loans',
+    key: 'activeLoans',
+    icon: ArrowLeftRight,
+  },
+  {
+    label: 'Overdue loans',
+    key: 'overdueLoans',
+    icon: Clock,
+  },
 ]
 
 const memberMetrics = [
-  ['Total loans', 'totalLoans'],
-  ['Currently borrowed', 'activeLoans'],
-  ['Returned books', 'returnedLoans'],
-  ['Overdue loans', 'overdueLoans'],
+  {
+    label: 'Total loans',
+    key: 'totalLoans',
+    icon: ClipboardList,
+  },
+  {
+    label: 'Currently borrowed',
+    key: 'activeLoans',
+    icon: BookOpen,
+  },
+  {
+    label: 'Returned books',
+    key: 'returnedLoans',
+    icon: Undo2,
+  },
+  {
+    label: 'Overdue loans',
+    key: 'overdueLoans',
+    icon: Clock,
+  },
 ]
 
 function DashboardPage() {
-  const {
-    user,
-    logout,
-    hasRole,
-  } = useAuth()
+  const { user, hasRole } = useAuth()
 
-  const isStaff = hasRole(
-    'ADMIN',
-    'LIBRARIAN'
-  )
+  const isStaff = hasRole('ADMIN', 'LIBRARIAN')
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -46,26 +94,18 @@ function DashboardPage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    async function loadDashboard() {
-      setLoading(true)
-      setError('')
+    const request = isStaff
+      ? getStaffDashboard
+      : getMemberDashboard
 
-      try {
-        const endpoint = isStaff
-          ? '/dashboard/staff'
-          : '/dashboard/member'
-
-        const response = await axiosClient.get(
-          endpoint,
-          {
-            signal: controller.signal,
-          }
-        )
-
+    request(controller.signal)
+      .then((result) => {
         if (!controller.signal.aborted) {
-          setData(response.data)
+          setData(result)
+          setError('')
         }
-      } catch (error) {
+      })
+      .catch((error) => {
         if (!controller.signal.aborted) {
           setData(null)
 
@@ -74,289 +114,236 @@ function DashboardPage() {
             'Unable to load dashboard statistics.'
           )
         }
-      } finally {
+      })
+      .finally(() => {
         if (!controller.signal.aborted) {
           setLoading(false)
         }
-      }
-    }
-
-    loadDashboard()
+      })
 
     return () => controller.abort()
   }, [isStaff, user.email, refresh])
+
+  function handleRefresh() {
+    setLoading(true)
+    setError('')
+    setRefresh((previous) => previous + 1)
+  }
 
   const metrics = isStaff
     ? staffMetrics
     : memberMetrics
 
-  const roleName = hasRole('ADMIN')
-    ? 'Administrator'
-    : hasRole('LIBRARIAN')
-      ? 'Librarian'
-      : 'Member'
+  const inventory = data && isStaff
+    ? [
+        {
+          label: 'Available',
+          value: data.availableCopies,
+          color: 'bg-emerald-600',
+        },
+        {
+          label: 'Borrowed',
+          value: data.borrowedCopies,
+          color: 'bg-brand-500',
+        },
+        {
+          label: 'Maintenance',
+          value: data.maintenanceCopies,
+          color: 'bg-amber-500',
+        },
+        {
+          label: 'Lost',
+          value: data.lostCopies,
+          color: 'bg-red-600',
+        },
+      ]
+    : []
 
   return (
-    <div className="min-h-screen bg-slate-50">
-
-      <header className="bg-brand-900 text-white">
-
-        <div className="mx-auto flex max-w-6xl
-                        flex-wrap items-center
-                        justify-between gap-4
-                        px-6 py-4">
-
-          <div className="flex items-center gap-3">
-
-            <LibraryBig
-              size={28}
-              strokeWidth={1.7}
-            />
-
-            <div>
-              <p className="text-lg font-semibold">
-                LibTrack
-              </p>
-
-              <p className="text-xs text-slate-300">
-                {roleName} workspace
-              </p>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={logout}
-            className="flex items-center gap-2
-                       rounded-md border
-                       border-brand-400
-                       px-3 py-2 text-sm
-                       hover:bg-brand-800"
-          >
-            <LogOut size={16} />
-
-            Sign out
-          </button>
-
-        </div>
-
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6 py-8">
-
-        <div className="mb-7 flex flex-wrap
-                        items-start justify-between
-                        gap-4">
-
-          <div>
-            <h1 className="text-2xl font-semibold
-                           text-brand-900">
-              {isStaff
-                ? 'Library overview'
-                : 'My library account'
-              }
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Signed in as {user.email}
-            </p>
-          </div>
-
-          <button
-            type="button"
+    <>
+      <PageHeader
+        title={
+          isStaff
+            ? 'Library overview'
+            : 'My library account'
+        }
+        description={
+          isStaff
+            ? 'Monitor library inventory and circulation.'
+            : 'Track your borrowing activity and due dates.'
+        }
+        actions={
+          <Button
+            variant="secondary"
+            onClick={handleRefresh}
             disabled={loading}
-            onClick={() =>
-              setRefresh((previous) => previous + 1)
-            }
-            className="inline-flex items-center gap-2
-                       rounded-md border
-                       border-slate-300 bg-white
-                       px-3 py-2 text-sm
-                       hover:bg-slate-100
-                       disabled:opacity-50"
           >
             <RefreshCw
-              size={15}
+              size={16}
               className={loading ? 'animate-spin' : ''}
             />
 
             Refresh
-          </button>
+          </Button>
+        }
+      />
 
-        </div>
+      {loading && (
+        <StatusMessage
+          message="Loading dashboard..."
+        />
+      )}
 
-        {loading && (
-          <p role="status" className="text-slate-500">
-            Loading dashboard...
-          </p>
-        )}
+      {error && (
+        <StatusMessage
+          type="error"
+          message={error}
+        />
+      )}
 
-        {error && (
-          <div
-            role="alert"
-            className="rounded-md border
-                       border-red-200 bg-red-50
-                       p-4 text-red-700"
+      {!loading && !error && data && (
+        <>
+          <div className={`grid gap-4 sm:grid-cols-2
+            ${
+              isStaff
+                ? 'xl:grid-cols-3'
+                : 'xl:grid-cols-4'
+            }`}
           >
-            {error}
+            {metrics.map((metric) => (
+              <StatCard
+                key={metric.key}
+                label={metric.label}
+                value={data[metric.key]}
+                icon={metric.icon}
+                warning={
+                  metric.key === 'overdueLoans' &&
+                  data[metric.key] > 0
+                }
+              />
+            ))}
           </div>
-        )}
 
-        {!loading && !error && data && (
+          {isStaff ? (
+            <div className="mt-6 grid gap-5
+                            xl:grid-cols-2">
 
-          <>
+              {/* Inventory summary */}
 
-            <div className="grid gap-4
-                            sm:grid-cols-2
-                            lg:grid-cols-3">
+              <section className="rounded-md border
+                                  border-slate-200 bg-white">
 
-              {metrics.map(([label, key]) => (
+                <div className="border-b border-slate-200
+                                px-5 py-4">
+                  <h2 className="font-semibold">
+                    Inventory status
+                  </h2>
 
-                <article
-                  key={key}
-                  className="rounded-md border
-                             border-slate-200
-                             bg-white p-5"
-                >
-
-                  <p className="text-sm text-slate-500">
-                    {label}
+                  <p className="mt-1 text-xs text-slate-500">
+                    Distribution of physical book copies
                   </p>
+                </div>
 
-                  <p className={`mt-2 text-3xl
-                                 font-semibold
-                    ${
-                      key === 'overdueLoans' &&
-                      data[key] > 0
-                        ? 'text-red-700'
-                        : 'text-brand-900'
-                    }`}
-                  >
-                    {data[key] ?? '—'}
-                  </p>
+                <div className="space-y-5 p-5">
 
-                </article>
+                  {inventory.map((item) => {
+                    const percentage = data.totalCopies > 0
+                      ? (item.value / data.totalCopies) * 100
+                      : 0
 
-              ))}
+                    return (
+                      <div key={item.label}>
 
-            </div>
+                        <div className="mb-2 flex
+                                        justify-between text-sm">
+                          <span className="text-slate-600">
+                            {item.label}
+                          </span>
 
-            {!isStaff && (
-              <section className="mt-7 rounded-md
-                                  border border-slate-200
-                                  bg-white">
+                          <span className="font-medium tabular-nums">
+                            {item.value}
+                          </span>
+                        </div>
 
-                <h2 className="border-b
-                               border-slate-200
-                               px-5 py-4 font-semibold">
-                  Recent borrowing history
-                </h2>
+                        <div className="h-2 overflow-hidden
+                                        rounded-sm bg-slate-100">
 
-                {data.recentLoans?.length > 0 ? (
+                          <div
+                            className={`h-full rounded-sm
+                              ${item.color}`}
+                            style={{
+                              width: `${percentage}%`,
+                            }}
+                          />
 
-                  <div className="overflow-x-auto">
+                        </div>
 
-                    <table className="w-full text-left
-                                      text-sm">
+                      </div>
+                    )
+                  })}
 
-                      <thead className="bg-slate-50
-                                        text-slate-500">
-
-                        <tr>
-                          <th className="px-5 py-3
-                                         font-medium">
-                            Book
-                          </th>
-
-                          <th className="px-5 py-3
-                                         font-medium">
-                            Copy code
-                          </th>
-
-                          <th className="px-5 py-3
-                                         font-medium">
-                            Due date
-                          </th>
-
-                          <th className="px-5 py-3
-                                         font-medium">
-                            Status
-                          </th>
-                        </tr>
-
-                      </thead>
-
-                      <tbody className="divide-y
-                                        divide-slate-100">
-
-                        {data.recentLoans.map((loan) => (
-
-                          <tr key={loan.id}>
-
-                            <td className="px-5 py-4
-                                           font-medium">
-                              {loan.bookTitle}
-                            </td>
-
-                            <td className="px-5 py-4">
-                              {loan.copyCode}
-                            </td>
-
-                            <td className="px-5 py-4
-                                           whitespace-nowrap">
-                              {new Date(
-                                loan.dueAt
-                              ).toLocaleDateString(
-                                'en-IN'
-                              )}
-                            </td>
-
-                            <td className="px-5 py-4">
-
-                              <span className={
-                                loan.overdue
-                                  ? 'text-red-700'
-                                  : loan.status === 'RETURNED'
-                                    ? 'text-emerald-700'
-                                    : 'text-amber-700'
-                              }>
-                                {loan.overdue
-                                  ? 'Overdue'
-                                  : loan.status
-                                }
-                              </span>
-
-                            </td>
-
-                          </tr>
-
-                        ))}
-
-                      </tbody>
-
-                    </table>
-
-                  </div>
-
-                ) : (
-
-                  <p className="p-5 text-sm
-                                text-slate-500">
-                    You have no borrowing history yet.
-                  </p>
-
-                )}
+                </div>
 
               </section>
-            )}
 
-          </>
-        )}
+              {/* Library summary */}
 
-      </main>
+              <section className="rounded-md border
+                                  border-slate-200 bg-white">
 
-    </div>
+                <div className="border-b border-slate-200
+                                px-5 py-4">
+
+                  <h2 className="font-semibold">
+                    Library summary
+                  </h2>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    Catalog and membership information
+                  </p>
+
+                </div>
+
+                <dl className="divide-y divide-slate-100 px-5">
+
+                  {[
+                    ['Authors', data.totalAuthors],
+                    ['Categories', data.totalCategories],
+                    ['Enabled members', data.enabledMembers],
+                    ['Total loans', data.totalLoans],
+                    ['Returned loans', data.returnedLoans],
+                  ].map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex items-center
+                                 justify-between py-4"
+                    >
+                      <dt className="text-slate-500">
+                        {label}
+                      </dt>
+
+                      <dd className="font-semibold tabular-nums">
+                        {value ?? '—'}
+                      </dd>
+                    </div>
+                  ))}
+
+                </dl>
+
+              </section>
+
+            </div>
+          ) : (
+            <div className="mt-6">
+              <LoanHistoryTable
+                loans={data.recentLoans}
+              />
+            </div>
+          )}
+
+        </>
+      )}
+    </>
   )
 }
 
