@@ -11,6 +11,7 @@ import BooksPage from './pages/BooksPage'
 import AuthorsPage from './pages/AuthorsPage'
 import CategoriesPage from './pages/CategoriesPage'
 import BookRelationshipsPage from './pages/BookRelationshipsPage'
+import InventoryPage from './pages/InventoryPage'
 
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -69,6 +70,11 @@ function App() {
             <Route
               path="/book-relationships"
               element={<BookRelationshipsPage />}
+            />
+
+            <Route
+              path="/inventory"
+              element={<InventoryPage />}
             />
 
           </Route>

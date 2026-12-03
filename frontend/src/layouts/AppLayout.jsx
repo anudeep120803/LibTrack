@@ -13,6 +13,7 @@ import {
   Users,
   Tags,
   Link2,
+  Layers,
   LogOut,
   Menu,
   X,
@@ -21,36 +22,53 @@ import {
 
 import useAuth from '../hooks/useAuth'
 
+const ALL_ROLES = [
+  'ADMIN',
+  'LIBRARIAN',
+  'MEMBER',
+]
+
+const STAFF_ROLES = [
+  'ADMIN',
+  'LIBRARIAN',
+]
+
 const navigation = [
   {
     label: 'Overview',
     path: '/dashboard',
     icon: LayoutDashboard,
-    roles: ['ADMIN', 'LIBRARIAN', 'MEMBER'],
+    roles: ALL_ROLES,
   },
   {
     label: 'Books',
     path: '/books',
     icon: BookOpen,
-    roles: ['ADMIN', 'LIBRARIAN', 'MEMBER'],
+    roles: ALL_ROLES,
   },
   {
     label: 'Authors',
     path: '/authors',
     icon: Users,
-    roles: ['ADMIN', 'LIBRARIAN', 'MEMBER'],
+    roles: ALL_ROLES,
   },
   {
     label: 'Categories',
     path: '/categories',
     icon: Tags,
-    roles: ['ADMIN', 'LIBRARIAN', 'MEMBER'],
+    roles: ALL_ROLES,
   },
   {
     label: 'Book relationships',
     path: '/book-relationships',
     icon: Link2,
-    roles: ['ADMIN', 'LIBRARIAN'],
+    roles: STAFF_ROLES,
+  },
+  {
+    label: 'Inventory',
+    path: '/inventory',
+    icon: Layers,
+    roles: STAFF_ROLES,
   },
 ]
 
@@ -90,8 +108,8 @@ function AppLayout() {
       <aside
         className={`fixed inset-y-0 left-0 z-40
           flex w-60 flex-col bg-brand-900
-          text-white transition-transform duration-200
-          lg:visible lg:translate-x-0
+          text-white transition-transform
+          duration-200 lg:visible lg:translate-x-0
           ${
             mobileOpen
               ? 'visible translate-x-0'
@@ -258,9 +276,9 @@ function AppLayout() {
               className="text-slate-500"
             />
 
-            <span className="hidden max-w-60
-                             truncate text-sm
-                             text-slate-600 sm:block">
+            <span className="hidden max-w-60 truncate
+                             text-sm text-slate-600
+                             sm:block">
               {user.email}
             </span>
 
