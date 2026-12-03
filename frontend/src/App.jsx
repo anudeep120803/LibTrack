@@ -8,6 +8,9 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 import BooksPage from './pages/BooksPage'
+import AuthorsPage from './pages/AuthorsPage'
+import CategoriesPage from './pages/CategoriesPage'
+import BookRelationshipsPage from './pages/BookRelationshipsPage'
 
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -44,6 +47,31 @@ function App() {
             path="/books"
             element={<BooksPage />}
           />
+
+          <Route
+            path="/authors"
+            element={<AuthorsPage />}
+          />
+
+          <Route
+            path="/categories"
+            element={<CategoriesPage />}
+          />
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={['ADMIN', 'LIBRARIAN']}
+              />
+            }
+          >
+
+            <Route
+              path="/book-relationships"
+              element={<BookRelationshipsPage />}
+            />
+
+          </Route>
 
         </Route>
 
