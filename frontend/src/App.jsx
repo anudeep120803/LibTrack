@@ -12,6 +12,8 @@ import AuthorsPage from './pages/AuthorsPage'
 import CategoriesPage from './pages/CategoriesPage'
 import BookRelationshipsPage from './pages/BookRelationshipsPage'
 import InventoryPage from './pages/InventoryPage'
+import LoansPage from './pages/LoansPage'
+import MyLoansPage from './pages/MyLoansPage'
 
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -75,6 +77,24 @@ function App() {
             <Route
               path="/inventory"
               element={<InventoryPage />}
+            />
+
+            <Route
+              path="/loans"
+              element={<LoansPage />}
+            />
+
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['MEMBER']} />
+            }
+          >
+
+            <Route
+              path="/my-loans"
+              element={<MyLoansPage />}
             />
 
           </Route>

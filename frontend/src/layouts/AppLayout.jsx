@@ -14,6 +14,8 @@ import {
   Tags,
   Link2,
   Layers,
+  ArrowLeftRight,
+  ClipboardList,
   LogOut,
   Menu,
   X,
@@ -69,6 +71,18 @@ const navigation = [
     path: '/inventory',
     icon: Layers,
     roles: STAFF_ROLES,
+  },
+  {
+    label: 'Loans',
+    path: '/loans',
+    icon: ArrowLeftRight,
+    roles: STAFF_ROLES,
+  },
+  {
+    label: 'My loans',
+    path: '/my-loans',
+    icon: ClipboardList,
+    roles: ['MEMBER'],
   },
 ]
 
