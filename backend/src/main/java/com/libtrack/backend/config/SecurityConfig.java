@@ -32,12 +32,14 @@ import com.libtrack.backend.security.CustomUserDetailsService;
 @Configuration
 public class SecurityConfig {
 
+    // BCrypt password hashing
     @Bean
     public PasswordEncoder passwordEncoder() {
 
         return new BCryptPasswordEncoder();
     }
 
+    // Database-backed authentication provider
     @Bean
     public DaoAuthenticationProvider authenticationProvider(
             CustomUserDetailsService userDetailsService,
@@ -51,6 +53,7 @@ public class SecurityConfig {
         return provider;
     }
 
+    // Authentication manager used during login
     @Bean
     public AuthenticationManager authenticationManager(
             DaoAuthenticationProvider authenticationProvider) {
@@ -58,6 +61,7 @@ public class SecurityConfig {
         return new ProviderManager(authenticationProvider);
     }
 
+    // Convert JWT roles into Spring Security authorities
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
@@ -126,6 +130,7 @@ public class SecurityConfig {
         return source;
     }
 
+    // Configure JWT authentication and API permissions
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -164,6 +169,18 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/v1/admin/**"
                 ).hasRole("ADMIN")
+
+                // Staff-only member lookup
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/members"
+                ).hasAnyRole("ADMIN", "LIBRARIAN")
+
+                // Reject unsupported member operations
+                .requestMatchers(
+                    "/api/v1/members",
+                    "/api/v1/members/**"
+                ).denyAll()
 
                 // Staff dashboard
                 .requestMatchers(

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Plus,
@@ -74,6 +75,18 @@ function BooksPage() {
   const [availabilityError, setAvailabilityError] =
     useState('')
 
+  const availabilityRef = useRef(null)
+
+  // Scroll to the availability section
+  useEffect(() => {
+    if (availability) {
+      availabilityRef.current?.scrollIntoView({
+        block: 'nearest',
+      })
+    }
+  }, [availability])
+
+  // Retrieve books with server-side pagination
   useEffect(() => {
     const controller = new AbortController()
 
@@ -172,6 +185,7 @@ function BooksPage() {
     setFormError('')
   }
 
+  // Create or update a book
   async function handleSave(book) {
     setSaving(true)
     setFormError('')
@@ -211,6 +225,7 @@ function BooksPage() {
     setDeleteError('')
   }
 
+  // Delete a book
   async function handleDelete() {
     if (!deletingBook) {
       return
@@ -242,6 +257,7 @@ function BooksPage() {
     }
   }
 
+  // Retrieve physical copy availability
   async function handleAvailability(book) {
     setAvailabilityLoading(book.id)
     setAvailabilityError('')
@@ -339,8 +355,12 @@ function BooksPage() {
       )}
 
       {availability && (
-        <section className="mb-5 rounded-md border
-                            border-slate-200 bg-white p-5">
+        <section
+          ref={availabilityRef}
+          aria-label="Book availability"
+          className="mb-5 rounded-md border
+                     border-slate-200 bg-white p-5"
+        >
 
           <div className="mb-4 flex flex-wrap
                           items-center justify-between gap-3">
@@ -653,7 +673,7 @@ function BooksPage() {
                       >
                         {availabilityLoading === book.id
                           ? 'Checking...'
-                          : 'View copies'}
+                          : 'Check availability'}
                       </button>
 
                     </td>

@@ -7,8 +7,8 @@ import {
 } from '../services/inventoryService'
 
 import Button from './Button'
-import FormField from './FormField'
 import StatusMessage from './StatusMessage'
+import MemberLookup from './MemberLookup'
 
 const selectClass = `
   w-full rounded-md border border-slate-300
@@ -26,7 +26,9 @@ function BorrowBookForm({
   const [books, setBooks] = useState([])
   const [copies, setCopies] = useState([])
 
-  const [memberId, setMemberId] = useState('')
+  const [selectedMember, setSelectedMember] =
+    useState(null)
+
   const [bookId, setBookId] = useState('')
   const [bookCopyId, setBookCopyId] = useState('')
 
@@ -38,9 +40,11 @@ function BorrowBookForm({
 
   const [booksError, setBooksError] = useState('')
   const [copiesError, setCopiesError] = useState('')
+
   const [validationError, setValidationError] =
     useState('')
 
+  // Retrieve the book catalog
   useEffect(() => {
     const controller = new AbortController()
 
@@ -75,6 +79,7 @@ function BorrowBookForm({
     return () => controller.abort()
   }, [])
 
+  // Retrieve available copies of the selected book
   useEffect(() => {
     if (!bookId) return
 
@@ -115,6 +120,13 @@ function BorrowBookForm({
     return () => controller.abort()
   }, [bookId])
 
+  // Handle selected member
+  function handleMemberSelect(member) {
+    setSelectedMember(member)
+    setValidationError('')
+  }
+
+  // Reset copy selection when the book changes
   function handleBookChange(event) {
     const id = event.target.value
 
@@ -126,18 +138,32 @@ function BorrowBookForm({
     setCopiesLoading(Boolean(id))
   }
 
+  // Validate and submit the loan request
   function handleSubmit(event) {
     event.preventDefault()
 
-    const normalizedMemberId = Number(memberId)
-    const normalizedCopyId = Number(bookCopyId)
+    if (saving) return
+
+    if (!selectedMember) {
+      setValidationError(
+        'Search for and select a library member.'
+      )
+
+      return
+    }
+
+    const normalizedMemberId =
+      Number(selectedMember.id)
+
+    const normalizedCopyId =
+      Number(bookCopyId)
 
     if (
-      !/^[1-9]\d*$/.test(memberId.trim()) ||
-      !Number.isSafeInteger(normalizedMemberId)
+      !Number.isSafeInteger(normalizedMemberId) ||
+      normalizedMemberId <= 0
     ) {
       setValidationError(
-        'Enter a valid positive member ID.'
+        'The selected member is invalid.'
       )
 
       return
@@ -193,26 +219,13 @@ function BorrowBookForm({
           />
         )}
 
-        <FormField
-          label="Member ID"
-          name="memberId"
-          type="number"
-          value={memberId}
-          onChange={(event) => {
-            setMemberId(event.target.value)
-            setValidationError('')
-          }}
-          placeholder="Enter member ID"
-          min={1}
-          step={1}
-          disabled={saving}
-          required
-        />
+        {/* Search and select a library member */}
 
-        <p className="text-xs text-slate-500">
-          Enter the registered member's identification
-          number.
-        </p>
+        <MemberLookup
+          selectedMember={selectedMember}
+          onSelect={handleMemberSelect}
+          disabled={saving}
+        />
 
         {booksError && (
           <StatusMessage
@@ -220,6 +233,8 @@ function BorrowBookForm({
             message={booksError}
           />
         )}
+
+        {/* Book selection */}
 
         <div className="space-y-1.5">
 
@@ -236,7 +251,9 @@ function BorrowBookForm({
             value={bookId}
             onChange={handleBookChange}
             disabled={
-              saving || booksLoading || Boolean(booksError)
+              saving ||
+              booksLoading ||
+              Boolean(booksError)
             }
             className={selectClass}
             required
@@ -264,6 +281,8 @@ function BorrowBookForm({
             message={copiesError}
           />
         )}
+
+        {/* Physical copy selection */}
 
         <div className="space-y-1.5">
 
@@ -323,8 +342,9 @@ function BorrowBookForm({
                         p-3 text-sm text-slate-600">
 
           The loan duration and due date are determined
-          by the library server. Availability will be
-          checked again before issuing the book.
+          by the library server. Member eligibility and
+          availability will be checked again before
+          issuing the book.
 
         </div>
 
@@ -335,8 +355,8 @@ function BorrowBookForm({
             type="submit"
             disabled={
               saving ||
+              !selectedMember ||
               !bookCopyId ||
-              !memberId ||
               copiesLoading
             }
           >
@@ -344,6 +364,7 @@ function BorrowBookForm({
           </Button>
 
           <Button
+            type="button"
             variant="secondary"
             onClick={onCancel}
             disabled={saving}
