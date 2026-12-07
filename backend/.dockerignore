@@ -1,0 +1,28 @@
+# Maven build output
+target/
+
+# Git files
+.git/
+.gitignore
+.gitattributes
+
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Documentation
+HELP.md
+
+# Operating system files
+.DS_Store
+Thumbs.db
