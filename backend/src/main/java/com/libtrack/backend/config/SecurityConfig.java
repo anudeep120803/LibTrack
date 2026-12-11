@@ -1,8 +1,9 @@
-
 package com.libtrack.backend.config;
 
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,6 +32,9 @@ import com.libtrack.backend.security.CustomUserDetailsService;
 
 @Configuration
 public class SecurityConfig {
+
+    @Value("${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}")
+    private String allowedOrigins;
 
     // BCrypt password hashing
     @Bean
@@ -82,19 +86,21 @@ public class SecurityConfig {
         return authenticationConverter;
     }
 
-    // Allow our React development server
+    // Allow configured frontend origins
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of(
-                        "http://localhost:5173",
-                        "http://127.0.0.1:5173"
+        List<String> origins = Arrays.stream(
+                        allowedOrigins.split(",")
                 )
-        );
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+
+        configuration.setAllowedOrigins(origins);
 
         configuration.setAllowedMethods(
                 List.of(

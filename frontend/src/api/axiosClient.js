@@ -10,7 +10,7 @@ const axiosClient = axios.create({
     import.meta.env.VITE_API_BASE_URL ||
     'http://localhost:8080/api/v1',
 
-  timeout: 10000,
+  timeout: 120000,
 
   headers: {
     Accept: 'application/json',
